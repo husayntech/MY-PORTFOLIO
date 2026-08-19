@@ -258,6 +258,16 @@
             renderProjects();
         }
 
+        const SVG_FALLBACK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="280"><rect fill="%233C1B69" width="400" height="280"/><text x="200" y="140" text-anchor="middle" fill="white" font-size="40" font-family="serif">SAK</text></svg>');
+
+        function getProjectImageUrl(project) {
+            if (project.project_url) {
+                const url = project.project_url.replace(/^https?:\/\//, '');
+                return 'https://image.thum.io/get/width/480/crop/300/https://' + url;
+            }
+            return project.image_url || SVG_FALLBACK;
+        }
+
         function renderProjects() {
             const container = document.getElementById('projects-grid');
             const countEl = document.getElementById('projects-count');
@@ -285,15 +295,14 @@
             }
 
             noProjects.classList.add('hidden');
-            container.innerHTML = filtered.map((project, index) => `
+            container.innerHTML = filtered.map((project, index) => {
+                const imgUrl = getProjectImageUrl(project);
+                return `
                 <div class="group relative rounded-2xl" data-category="${getProjectCategory(project)}" style="height: 380px; animation: cardFadeIn 0.6s ease forwards; animation-delay: ${index * 0.1}s; opacity: 0;">
                     <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gold to-gold-dark z-10 rounded-t-2xl"></div>
                     <div class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-500 flex flex-col border border-gray-100" style="height: 380px;">
                         <div style="height: 220px; position: relative; overflow: hidden; flex-shrink: 0;">
-                            <img src="${project.project_url ? 'https://image.thum.io/get/width/480/crop/300/https://' + (project.project_url.match(/^https?:\/\//) ? project.project_url.replace(/^https?:\/\//, '') : project.project_url) : (project.image_url || 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22280%22><rect fill=%22%233C1B69%22 width=%22400%22 height=%22280%22/><text x=%22200%22 y=%22140%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2240%22 font-family=%22serif%22>SAK</text></svg>'}"
-                             alt="${project.title}"
-                             style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;"
-                             onerror="this.onerror=null; this.src='${project.image_url || 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22280%22><rect fill=%22%233C1B69%22 width=%22400%22 height=%22280%22/><text x=%22200%22 y=%22140%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2240%22 font-family=%22serif%22>SAK</text></svg>'}';">
+                            <img src="${imgUrl}" alt="${project.title}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='${SVG_FALLBACK}';">
                             <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                             <div class="absolute top-3 left-3 z-10">
                                 <span class="px-3 py-1 bg-white/90 backdrop-blur-sm text-primary rounded-full text-xs font-semibold shadow-sm">${getCategoryLabel(project)}</span>
@@ -319,7 +328,8 @@
                         </div>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         function getProjectCategory(project) {
