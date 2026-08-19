@@ -863,6 +863,7 @@ const EDITOR_HTML = `    <!-- Style Editor Toggle -->
             .then(data => {
                 if (data.success) {
                     showToast('Styles saved successfully!');
+                    toggleEditor();
                 } else {
                     throw new Error('Save rejected');
                 }

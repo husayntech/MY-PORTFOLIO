@@ -17,13 +17,14 @@ require('dotenv').config();
 function createApp() {
   const app = express();
 
+  app.set('trust proxy', 1);
   app.use(helmet({
     contentSecurityPolicy: false,
     crossOriginEmbedderPolicy: false
   }));
   app.use(compression());
   app.use(morgan('dev'));
-  app.use(cors());
+  app.use(cors({ origin: true, credentials: true }));
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 
@@ -179,10 +180,9 @@ function createApp() {
         const maxRow = await dbGet('SELECT COALESCE(MAX(sort_order), 0) as m FROM projects');
         finalOrder = (maxRow?.m || 0) + 1;
       }
-      await dbRun(`INSERT INTO projects (title, description, technologies, image_url, project_url, is_featured, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      const insertResult = await dbRun(`INSERT INTO projects (title, description, technologies, image_url, project_url, is_featured, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)`,
         [title, description, technologies, image_url, project_url, is_featured || 0, finalOrder]);
-      const lastId = await dbGet('SELECT last_insert_rowid() as id');
-      res.json({ success: true, id: lastId?.id });
+      res.json({ success: true, id: insertResult?.id });
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
@@ -222,9 +222,8 @@ function createApp() {
         const maxRow = await dbGet('SELECT COALESCE(MAX(sort_order), 0) as m FROM skills WHERE category = ?', [category || 'technical']);
         finalOrder = (maxRow?.m || 0) + 1;
       }
-      await dbRun('INSERT INTO skills (name, category, proficiency, icon, sort_order) VALUES (?, ?, ?, ?, ?)', [name, category, proficiency, icon, finalOrder]);
-      const lastId = await dbGet('SELECT last_insert_rowid() as id');
-      res.json({ success: true, id: lastId?.id });
+      const insertResult = await dbRun('INSERT INTO skills (name, category, proficiency, icon, sort_order) VALUES (?, ?, ?, ?, ?)', [name, category, proficiency, icon, finalOrder]);
+      res.json({ success: true, id: insertResult?.id });
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
@@ -259,9 +258,8 @@ function createApp() {
         const maxRow = await dbGet('SELECT COALESCE(MAX(sort_order), 0) as m FROM services');
         finalOrder = (maxRow?.m || 0) + 1;
       }
-      await dbRun('INSERT INTO services (title, description, icon, sort_order) VALUES (?, ?, ?, ?)', [title, description, icon, finalOrder]);
-      const lastId = await dbGet('SELECT last_insert_rowid() as id');
-      res.json({ success: true, id: lastId?.id });
+      const insertResult = await dbRun('INSERT INTO services (title, description, icon, sort_order) VALUES (?, ?, ?, ?)', [title, description, icon, finalOrder]);
+      res.json({ success: true, id: insertResult?.id });
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
@@ -296,10 +294,9 @@ function createApp() {
         const maxRow = await dbGet('SELECT COALESCE(MAX(sort_order), 0) as m FROM testimonials');
         finalOrder = (maxRow?.m || 0) + 1;
       }
-      await dbRun('INSERT INTO testimonials (client_name, client_title, client_image, content, rating, sort_order) VALUES (?, ?, ?, ?, ?, ?)',
+      const insertResult = await dbRun('INSERT INTO testimonials (client_name, client_title, client_image, content, rating, sort_order) VALUES (?, ?, ?, ?, ?, ?)',
         [client_name, client_title, client_image, content, rating || 5, finalOrder]);
-      const lastId = await dbGet('SELECT last_insert_rowid() as id');
-      res.json({ success: true, id: lastId?.id });
+      res.json({ success: true, id: insertResult?.id });
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
@@ -326,11 +323,10 @@ function createApp() {
       if (!name || !email || !message) {
         return res.status(400).json({ error: 'Name, email, and message are required' });
       }
-      await dbRun('INSERT INTO contacts (name, email, phone, subject, message) VALUES (?, ?, ?, ?, ?)', [name, email, phone, subject, message]);
+      const insertResult = await dbRun('INSERT INTO contacts (name, email, phone, subject, message) VALUES (?, ?, ?, ?, ?)', [name, email, phone, subject, message]);
       dbRun("INSERT INTO analytics (event_type, page_url, ip_address, user_agent) VALUES ('contact_form', ?, ?, ?)",
         [req.body.pageUrl || '/', req.ip, req.get('user-agent')]).catch(() => {});
-      const lastId = await dbGet('SELECT last_insert_rowid() as id');
-      res.json({ success: true, id: lastId?.id });
+      res.json({ success: true, id: insertResult?.id });
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
