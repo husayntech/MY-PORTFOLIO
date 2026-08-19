@@ -50,6 +50,10 @@
         .filter-btn.active { background: var(--primary); color: white; }
         .filter-btn { transition: all 0.2s ease; }
         .filter-btn:hover:not(.active) { background: var(--accent); color: var(--primary); }
+        @keyframes cardFadeIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
     <link rel="stylesheet" href="/editor.css">
 </head>
@@ -282,7 +286,7 @@
 
             noProjects.classList.add('hidden');
             container.innerHTML = filtered.map((project, index) => `
-                <div class="group relative rounded-2xl fade-in" data-category="${getProjectCategory(project)}" style="animation-delay: ${index * 0.1}s; height: 380px;">
+                <div class="group relative rounded-2xl" data-category="${getProjectCategory(project)}" style="height: 380px; animation: cardFadeIn 0.6s ease forwards; animation-delay: ${index * 0.1}s; opacity: 0;">
                     <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gold to-gold-dark z-10 rounded-t-2xl"></div>
                     <div class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-500 flex flex-col border border-gray-100" style="height: 380px;">
                         <div style="height: 220px; position: relative; overflow: hidden; flex-shrink: 0;">
@@ -316,11 +320,6 @@
                     </div>
                 </div>
             `).join('');
-
-            // Trigger fade-in
-            setTimeout(() => {
-                document.querySelectorAll('.fade-in').forEach(el => el.classList.add('visible'));
-            }, 100);
         }
 
         function getProjectCategory(project) {
