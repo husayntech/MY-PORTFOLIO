@@ -518,7 +518,7 @@
                     <p id="content-projects-subtitle" class="text-purple-100 max-w-2xl mx-auto">A synthesis of academic rigor and creative digital mastery</p>
                 </div>
                 
-                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch" id="projects-grid">
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="projects-grid">
                     <!-- Projects will be loaded dynamically -->
                 </div>
                 
@@ -854,12 +854,12 @@
             const container = document.getElementById('projects-grid');
             
             container.innerHTML = projects.map((project, index) => `
-                <div id="project-card-${index}" data-project-index="${index}" class="group relative rounded-2xl overflow-hidden fade-in flex flex-col h-full" style="animation-delay: ${index * 0.1}s">
-                    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gold to-gold-dark z-10"></div>
-                    <div class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-500 flex flex-col h-full border border-gray-100">
-                        <div class="h-52 relative overflow-hidden flex-shrink-0">
+                <div id="project-card-${index}" data-project-index="${index}" class="group relative rounded-2xl fade-in" style="animation-delay: ${index * 0.1}s; height: 380px;">
+                    <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gold to-gold-dark z-10 rounded-t-2xl"></div>
+                    <div class="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-500 flex flex-col border border-gray-100" style="height: 380px;">
+                        <div style="height: 220px;" class="relative overflow-hidden flex-shrink-0">
                             ${project.project_url ? `
-                            <iframe src="${project.project_url.match(/^https?:\/\//) ? project.project_url : 'https://' + project.project_url}" class="w-full h-full border-none" sandbox="allow-scripts allow-same-origin" loading="lazy" title="${project.title} preview"></iframe>
+                            <iframe src="${project.project_url.match(/^https?:\/\//) ? project.project_url : 'https://' + project.project_url}" class="w-full h-full border-none" sandbox="allow-scripts allow-same-origin" loading="lazy" style="pointer-events: none;" title="${project.title} preview"></iframe>
                             ` : `
                             <img src="${project.image_url}" alt="${project.title}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
                             `}
@@ -872,10 +872,10 @@
                             </a>
                             ` : ''}
                         </div>
-                        <div class="p-5 flex flex-col flex-1">
-                            <h3 class="font-heading text-lg font-bold text-gray-900 mb-2 group-hover:text-primary transition-colors">${project.title}</h3>
+                        <div class="px-5 pt-4 pb-5 flex flex-col flex-1 min-h-0">
+                            <h3 class="font-heading text-lg font-bold text-gray-900 leading-tight group-hover:text-primary transition-colors">${project.title}</h3>
                             ${project.project_url ? `
-                            <div class="mt-auto pt-2">
+                            <div class="mt-auto pt-3">
                                 <a href="${project.project_url.match(/^https?:\/\//) ? project.project_url : 'https://' + project.project_url}" target="_blank" class="inline-flex items-center gap-1.5 text-gold-dark text-sm font-medium hover:text-primary transition-colors">
                                     <span class="material-symbols-outlined text-sm">link</span> Live Preview
                                 </a>
