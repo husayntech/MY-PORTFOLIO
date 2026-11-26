@@ -28,7 +28,6 @@ A professional, modern, and responsive portfolio website for Sulyman Abdulrafiu 
 - Featured Projects showcase
 - Teaching Philosophy
 - Services grid
-- Testimonials carousel
 - Contact Form with map placeholder
 
 ## Tech Stack
@@ -124,12 +123,6 @@ sulyman-portfolio/
 - `POST /api/services` - Create service
 - `PUT /api/services/:id` - Update service
 - `DELETE /api/services/:id` - Delete service
-
-### Testimonials
-- `GET /api/testimonials` - Get all testimonials
-- `POST /api/testimonials` - Create testimonial
-- `PUT /api/testimonials/:id` - Update testimonial
-- `DELETE /api/testimonials/:id` - Delete testimonial
 
 ### Contacts
 - `GET /api/contacts` - Get all messages (admin)

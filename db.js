@@ -163,7 +163,6 @@ CREATE TABLE IF NOT EXISTS sections (id SERIAL PRIMARY KEY, section_key TEXT UNI
 CREATE TABLE IF NOT EXISTS projects (id SERIAL PRIMARY KEY, title TEXT NOT NULL, description TEXT, technologies TEXT, image_url TEXT, project_url TEXT, is_featured INTEGER DEFAULT 0, is_visible INTEGER DEFAULT 1, sort_order INTEGER DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW());
 CREATE TABLE IF NOT EXISTS skills (id SERIAL PRIMARY KEY, name TEXT NOT NULL, category TEXT DEFAULT 'technical', proficiency INTEGER DEFAULT 50, icon TEXT, is_visible INTEGER DEFAULT 1, sort_order INTEGER DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW());
 CREATE TABLE IF NOT EXISTS services (id SERIAL PRIMARY KEY, title TEXT NOT NULL, description TEXT, icon TEXT, is_visible INTEGER DEFAULT 1, sort_order INTEGER DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW());
-CREATE TABLE IF NOT EXISTS testimonials (id SERIAL PRIMARY KEY, client_name TEXT NOT NULL, client_title TEXT, client_image TEXT, content TEXT, rating INTEGER DEFAULT 5, is_visible INTEGER DEFAULT 1, sort_order INTEGER DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW());
 CREATE TABLE IF NOT EXISTS contacts (id SERIAL PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT, subject TEXT, message TEXT NOT NULL, is_read INTEGER DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW());
 CREATE TABLE IF NOT EXISTS style_settings (id SERIAL PRIMARY KEY, setting_key TEXT UNIQUE NOT NULL, setting_value TEXT, setting_type TEXT DEFAULT 'color', category TEXT DEFAULT 'colors', created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW());
 CREATE TABLE IF NOT EXISTS site_config (id SERIAL PRIMARY KEY, config_key TEXT UNIQUE NOT NULL, config_value TEXT, created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW());
@@ -244,7 +243,6 @@ async function initDatabase() {
         ['philosophy', 'Teaching Philosophy', '', "\"My teaching philosophy combines authentic Islamic scholarship with engaging modern instructional methods. I believe education should nurture knowledge, character, leadership, and lifelong learning while remaining rooted in the Qur'an and Sunnah.\"", '', 6],
         ['services', 'Services', 'Comprehensive Solutions for Educational Excellence', '', '', 7],
         ['experience', 'Experience', 'Professional Journey', '', '', 8],
-        ['testimonials', 'Testimonials', 'What Others Say', '', '', 9],
         ['contact', 'Contact', "Let's Connect", '', '', 10]
       ];
       for (const s of sections) {
@@ -304,17 +302,6 @@ async function initDatabase() {
         await c.query(`INSERT INTO services (title, description, icon, sort_order) VALUES ($1,$2,$3,$4)`, s);
       }
 
-      // ── Testimonials (clear & re-insert) ──
-      await c.query('DELETE FROM testimonials');
-      const testimonials = [
-        ['Dr. Amina Rahman', 'Director, Al Mustafa Academy', 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150', 'Professional, knowledgeable, and dedicated to educational excellence. The digital presence created for our academy perfectly balances tradition with modern accessibility.', 5],
-        ['Shaykh Tariq Mahmud', 'Head of Arabic Studies', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150', 'Outstanding Arabic instructor and curriculum developer. The structuring of the Arabic Sarf materials was transformative for our students.', 5],
-        ['Malik Abdullahi', 'School Administrator', 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150', 'Excellent web designer with a deep understanding of Islamic education. Highly recommended for any educational institution.', 5]
-      ];
-      for (const t of testimonials) {
-        await c.query(`INSERT INTO testimonials (client_name, client_title, client_image, content, rating) VALUES ($1,$2,$3,$4,$5)`, t);
-      }
-
       // ── Style settings (upsert by setting_key) ──
       const styles = [
         ['primary_color', '#3C1B69', 'color', 'colors'], ['primary_dark', '#2A1350', 'color', 'colors'],
@@ -371,8 +358,6 @@ async function initDatabase() {
         ['philosophy_quote', "\"My teaching philosophy combines authentic Islamic scholarship with engaging modern instructional methods. I believe education should nurture knowledge, character, leadership, and lifelong learning while remaining rooted in the Qur'an and Sunnah.\""],
         ['services_title', 'Services'],
         ['services_subtitle', 'Comprehensive solutions for educational excellence'],
-        ['testimonials_title', 'Testimonials'],
-        ['testimonials_subtitle', 'What others say about working with me'],
         ['contact_title', "Let's Connect"],
         ['contact_subtitle', "Whether you're looking to engage in Islamic sciences, Arabic and Qur'anic education, educational collaboration, or thoughtful digital innovation, I welcome the opportunity to connect, exchange ideas, and explore meaningful opportunities to work together."],
         ['contact_info_title', 'Contact Information'],
@@ -411,15 +396,6 @@ async function initDatabase() {
       require('./scripts/init-db.js');
       db = new SQL.Database(fs.readFileSync(DB_PATH));
     }
-
-    try {
-      const res = db.exec("PRAGMA table_info(testimonials)");
-      const cols = res.length ? res[0].values : [];
-      if (!cols.some(row => row[1] === 'sort_order')) {
-        db.run("ALTER TABLE testimonials ADD COLUMN sort_order INTEGER DEFAULT 0");
-        saveDb();
-      }
-    } catch (e) {}
 
     function ensureConfig(key, value) {
       const existing = localGet('SELECT config_key FROM site_config WHERE config_key = ?', [key]);

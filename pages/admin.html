@@ -124,10 +124,6 @@
                         <span class="material-symbols-outlined text-xl">handyman</span>
                         <span>Services</span>
                     </button>
-                    <button onclick="showSection('testimonials')" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-left text-sm text-gray-600" data-section="testimonials">
-                        <span class="material-symbols-outlined text-xl">format_quote</span>
-                        <span>Testimonials</span>
-                    </button>
                     <a href="/projects" target="_blank" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-left text-sm text-gray-600 hover:bg-gray-50">
                         <span class="material-symbols-outlined text-xl">open_in_new</span>
                         <span>Projects Page</span>
@@ -317,20 +313,6 @@
                         </button>
                     </div>
                     <div id="services-list" class="divide-y divide-gray-50"></div>
-                </div>
-            </div>
-            
-            <!-- Testimonials Section -->
-            <div id="section-testimonials" class="section-content hidden">
-                <div class="bg-white rounded-xl border border-gray-100 overflow-hidden">
-                    <div class="p-5 border-b border-gray-100 flex items-center justify-between">
-                        <h3 class="font-semibold text-gray-900">Testimonials</h3>
-                        <button onclick="showAddTestimonialModal()" class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-dark transition flex items-center gap-2">
-                            <span class="material-symbols-outlined text-lg">add</span>
-                            Add Testimonial
-                        </button>
-                    </div>
-                    <div id="testimonials-list" class="divide-y divide-gray-50"></div>
                 </div>
             </div>
             
@@ -680,7 +662,6 @@
                 projects: ['Projects', 'Manage your projects'],
                 skills: ['Skills', 'Manage your skills'],
                 services: ['Services', 'Manage your services'],
-                testimonials: ['Testimonials', 'Manage client testimonials'],
                 contacts: ['Messages', 'View contact form submissions'],
                 styles: ['Style Editor', 'Customize portfolio appearance'],
                 analytics: ['Analytics', 'Track visitor activity'],
@@ -698,7 +679,7 @@
                 overlay.classList.add('hidden');
             }
             
-            const loaders = { dashboard: loadDashboard, content: loadSections, projects: loadProjects, skills: loadSkills, services: loadServices, testimonials: loadTestimonials, contacts: loadContacts, styles: loadStyles, analytics: loadAnalytics, settings: loadSettings };
+            const loaders = { dashboard: loadDashboard, content: loadSections, projects: loadProjects, skills: loadSkills, services: loadServices, contacts: loadContacts, styles: loadStyles, analytics: loadAnalytics, settings: loadSettings };
             if (loaders[section]) loaders[section]();
         }
         
@@ -864,33 +845,6 @@
             } catch (error) { console.error(error); }
         }
         
-        async function loadTestimonials() {
-            try {
-                const testimonials = await (await fetch('/api/testimonials')).json();
-                document.getElementById('testimonials-list').innerHTML = testimonials.map(t => `
-                    <div class="flex items-start justify-between p-4 hover:bg-gray-50 transition">
-                        <div class="flex items-start gap-4">
-                            <img src="${escAttr(t.client_image)}" alt="" class="w-11 h-11 rounded-full object-cover bg-gray-100" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2244%22 height=%2244%22><rect fill=%22%23f3f4f6%22 width=%2244%22 height=%2244%22 rx=%2222%22/><text x=%2222%22 y=%2226%22 text-anchor=%22middle%22 fill=%22%239ca3af%22 font-size=%2214%22>${(t.client_name||'?')[0]}</text></svg>'">
-                            <div>
-                                <h4 class="font-medium text-gray-900 text-sm">${escHtml(t.client_name)}</h4>
-                                <p class="text-xs text-gray-500">${escHtml(t.client_title || '')}</p>
-                                <p class="text-sm text-gray-600 mt-1 italic line-clamp-2">"${escHtml(t.content)}"</p>
-                                <div class="flex gap-0.5 mt-1">${'★'.repeat(t.rating || 5).split('').map(() => '<span class="text-amber-400 text-xs">★</span>').join('')}</div>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-1 flex-shrink-0">
-                            <button onclick="editTestimonial(${t.id})" class="p-2 text-gray-400 hover:text-primary hover:bg-primary/5 rounded-lg transition">
-                                <span class="material-symbols-outlined text-lg">edit</span>
-                            </button>
-                            <button onclick="deleteItem('testimonials', ${t.id}, '${escAttr(t.client_name)}')" class="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition">
-                                <span class="material-symbols-outlined text-lg">delete</span>
-                            </button>
-                        </div>
-                    </div>
-                `).join('') || '<p class="text-gray-400 text-center py-8 text-sm">No testimonials yet</p>';
-            } catch (error) { console.error(error); }
-        }
-        
         async function loadContacts() {
             try {
                 const contacts = await (await fetch('/api/contacts')).json();
@@ -1008,7 +962,7 @@
             if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
             await fetch(`/api/${type}/${id}`, { method: 'DELETE' });
             showToast('Deleted successfully');
-            loaders = { projects: loadProjects, skills: loadSkills, services: loadServices, testimonials: loadTestimonials, contacts: loadContacts };
+            loaders = { projects: loadProjects, skills: loadSkills, services: loadServices, contacts: loadContacts };
             if (loaders[type]) loaders[type]();
             if (type === 'contacts') loadDashboard();
         }
@@ -1166,46 +1120,6 @@
                     e.preventDefault();
                     await fetch(`/api/services/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
                     closeModal(); loadServices(); showToast('Service updated');
-                };
-            });
-        }
-        
-        function showAddTestimonialModal() {
-            showModal('Add Testimonial', `
-                <form id="add-testimonial-form" class="space-y-4">
-                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Client Name *</label><input type="text" name="client_name" required class="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm"></div>
-                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Client Title</label><input type="text" name="client_title" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm"></div>
-                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Client Image URL</label><input type="url" name="client_image" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm"></div>
-                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Content *</label><textarea name="content" required rows="4" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm"></textarea></div>
-                    <div><label class="block text-sm font-medium text-gray-700 mb-1">Rating (1-5)</label><input type="number" name="rating" min="1" max="5" value="5" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm"></div>
-                    <button type="submit" class="w-full bg-primary text-white py-2.5 rounded-xl font-medium hover:bg-primary-dark transition">Add Testimonial</button>
-                </form>
-            `);
-            document.getElementById('add-testimonial-form').onsubmit = async (e) => {
-                e.preventDefault();
-                await fetch('/api/testimonials', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
-                closeModal(); loadTestimonials(); showToast('Testimonial added');
-            };
-        }
-        
-        function editTestimonial(id) {
-            fetch('/api/testimonials').then(r => r.json()).then(testimonials => {
-                const t = testimonials.find(ti => ti.id === id);
-                if (!t) return;
-                showModal('Edit Testimonial', `
-                    <form id="edit-testimonial-form" class="space-y-4">
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Client Name *</label><input type="text" name="client_name" value="${escAttr(t.client_name)}" required class="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Client Title</label><input type="text" name="client_title" value="${escAttr(t.client_title || '')}" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Client Image URL</label><input type="url" name="client_image" value="${escAttr(t.client_image || '')}" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm"></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Content *</label><textarea name="content" required rows="4" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm">${escHtml(t.content)}</textarea></div>
-                        <div><label class="block text-sm font-medium text-gray-700 mb-1">Rating (1-5)</label><input type="number" name="rating" min="1" max="5" value="${t.rating || 5}" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-sm"></div>
-                        <button type="submit" class="w-full bg-primary text-white py-2.5 rounded-xl font-medium hover:bg-primary-dark transition">Save Changes</button>
-                    </form>
-                `);
-                document.getElementById('edit-testimonial-form').onsubmit = async (e) => {
-                    e.preventDefault();
-                    await fetch(`/api/testimonials/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(e.target))) });
-                    closeModal(); loadTestimonials(); showToast('Testimonial updated');
                 };
             });
         }

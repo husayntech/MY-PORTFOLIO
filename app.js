@@ -286,43 +286,6 @@ function createApp() {
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
-  // ============ TESTIMONIALS API ============
-  app.get('/api/testimonials', async (req, res) => {
-    try {
-      res.json(await dbAll('SELECT * FROM testimonials WHERE is_visible = 1 ORDER BY sort_order, created_at DESC'));
-    } catch (err) { res.status(500).json({ error: err.message }); }
-  });
-
-  app.post('/api/testimonials', requireAuth, async (req, res) => {
-    try {
-      const { client_name, client_title, client_image, content, rating, sort_order } = req.body;
-      let finalOrder = sort_order;
-      if (finalOrder === undefined || finalOrder === null) {
-        const maxRow = await dbGet('SELECT COALESCE(MAX(sort_order), 0) as m FROM testimonials');
-        finalOrder = (maxRow?.m || 0) + 1;
-      }
-      const insertResult = await dbRun('INSERT INTO testimonials (client_name, client_title, client_image, content, rating, sort_order) VALUES (?, ?, ?, ?, ?, ?)',
-        [client_name, client_title, client_image, content, rating || 5, finalOrder]);
-      res.json({ success: true, id: insertResult?.id });
-    } catch (err) { res.status(500).json({ error: err.message }); }
-  });
-
-  app.put('/api/testimonials/:id', requireAuth, async (req, res) => {
-    try {
-      const { client_name, client_title, client_image, content, rating, is_visible, sort_order } = req.body;
-      await dbRun('UPDATE testimonials SET client_name = COALESCE(?, client_name), client_title = COALESCE(?, client_title), client_image = COALESCE(?, client_image), content = COALESCE(?, content), rating = COALESCE(?, rating), is_visible = COALESCE(?, is_visible), sort_order = COALESCE(?, sort_order) WHERE id = ?',
-        [client_name, client_title, client_image, content, rating, is_visible, sort_order, parseInt(req.params.id)]);
-      res.json({ success: true });
-    } catch (err) { res.status(500).json({ error: err.message }); }
-  });
-
-  app.delete('/api/testimonials/:id', requireAuth, async (req, res) => {
-    try {
-      await dbRun('DELETE FROM testimonials WHERE id = ?', [parseInt(req.params.id)]);
-      res.json({ success: true });
-    } catch (err) { res.status(500).json({ error: err.message }); }
-  });
-
   // ============ CONTACTS API ============
   app.post('/api/contacts', async (req, res) => {
     try {

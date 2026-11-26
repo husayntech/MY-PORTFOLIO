@@ -84,20 +84,6 @@ async function initDatabase() {
   `);
 
   db.run(`
-    CREATE TABLE IF NOT EXISTS testimonials (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      client_name TEXT NOT NULL,
-      client_title TEXT,
-      client_image TEXT,
-      content TEXT NOT NULL,
-      rating INTEGER DEFAULT 5,
-      sort_order INTEGER DEFAULT 0,
-      is_visible BOOLEAN DEFAULT 1,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    )
-  `);
-
-  db.run(`
     CREATE TABLE IF NOT EXISTS contacts (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
@@ -158,7 +144,6 @@ async function initDatabase() {
     ['philosophy', 'Teaching Philosophy', '', '"My teaching philosophy combines authentic Islamic scholarship with engaging modern instructional methods. I believe education should nurture knowledge, character, leadership, and lifelong learning while remaining rooted in the Qur\'an and Sunnah."', '', 6],
     ['services', 'Services', 'Comprehensive Solutions for Educational Excellence', '', '', 7],
     ['experience', 'Experience', 'Professional Journey', '', '', 8],
-    ['testimonials', 'Testimonials', 'What Others Say', '', '', 9],
     ['contact', 'Contact', "Let's Connect", '', '', 10]
   ];
 
@@ -215,17 +200,6 @@ async function initDatabase() {
 
   services.forEach(s => {
     db.run(`INSERT OR IGNORE INTO services (title, description, icon, sort_order) VALUES (?, ?, ?, ?)`, s);
-  });
-
-  // Insert default testimonials
-  const testimonials = [
-    ['Dr. Amina Rahman', 'Director, Al Mustafa Academy', 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150', 'Professional, knowledgeable, and dedicated to educational excellence. The digital presence created for our academy perfectly balances tradition with modern accessibility.', 5],
-    ['Shaykh Tariq Mahmud', 'Head of Arabic Studies', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150', 'Outstanding Arabic instructor and curriculum developer. The structuring of the Arabic Sarf materials was transformative for our students.', 5],
-    ['Malik Abdullahi', 'School Administrator', 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150', 'Excellent web designer with a deep understanding of Islamic education. Highly recommended for any educational institution.', 5]
-  ];
-
-  testimonials.forEach(t => {
-    db.run(`INSERT OR IGNORE INTO testimonials (client_name, client_title, client_image, content, rating) VALUES (?, ?, ?, ?, ?)`, t);
   });
 
   // Insert default style settings
@@ -296,8 +270,6 @@ async function initDatabase() {
     ['philosophy_quote', '"My teaching philosophy combines authentic Islamic scholarship with engaging modern instructional methods. I believe education should nurture knowledge, character, leadership, and lifelong learning while remaining rooted in the Qur\'an and Sunnah."', 'Philosophy quote'],
     ['services_title', 'Services', 'Services section title'],
     ['services_subtitle', 'Comprehensive solutions for educational excellence', 'Services section subtitle'],
-    ['testimonials_title', 'Testimonials', 'Testimonials section title'],
-    ['testimonials_subtitle', 'What others say about working with me', 'Testimonials section subtitle'],
     ['contact_title', "Let's Connect", 'Contact section title'],
     ['contact_subtitle', "Whether you're seeking a modern digital presence, academic collaboration, or insightful discourse, I invite you to reach out.", 'Contact section subtitle'],
     ['contact_info_title', 'Contact Information', 'Contact info heading'],

@@ -560,20 +560,6 @@
             </div>
         </section>
         
-        <!-- Testimonials Section -->
-        <section id="testimonials" class="py-24 pattern-bg">
-            <div class="max-w-7xl mx-auto px-6">
-                <div class="text-center mb-16 fade-in">
-                    <h2 id="content-testimonials-title" class="font-heading text-3xl md:text-4xl font-bold text-white mb-4">Testimonials</h2>
-                    <p id="content-testimonials-subtitle" class="text-purple-100 max-w-2xl mx-auto">What others say about working with me</p>
-                </div>
-                
-                <div class="grid md:grid-cols-3 gap-8" id="testimonials-grid">
-                    <!-- Testimonials will be loaded dynamically -->
-                </div>
-            </div>
-        </section>
-        
         <!-- Contact Section -->
         <section id="contact" class="py-24 bg-white">
             <div class="max-w-7xl mx-auto px-6">
@@ -755,12 +741,11 @@
                 .then(r => r.ok ? r.json() : Promise.reject(new Error(url + ' ' + r.status)))
                 .catch(err => { console.error('Failed to load', url, err.message); return null; });
             
-            const [sections, projects, skills, services, testimonials, styles, config] = await Promise.all([
+            const [sections, projects, skills, services, styles, config] = await Promise.all([
                 fetchJson('/api/sections'),
                 fetchJson('/api/projects'),
                 fetchJson('/api/skills'),
                 fetchJson('/api/services'),
-                fetchJson('/api/testimonials'),
                 fetchJson('/api/styles'),
                 fetchJson('/api/config')
             ]);
@@ -789,7 +774,6 @@
             if (skills) renderSkills(skills);
             if (projects) renderProjects(projects);
             if (services) renderServices(services);
-            if (testimonials) renderTestimonials(testimonials);
             if (!skills) loadDefaultData();
             
             // On refresh the browser restores the scroll position and fires a scroll
@@ -896,26 +880,6 @@
                     </div>
                     <h3 class="font-heading text-lg font-bold text-gray-900 mb-2">${service.title}</h3>
                     <p class="text-gray-600 text-sm">${service.description}</p>
-                </div>
-            `).join('');
-            revealFadeIns(container);
-        }
-        
-        // Render testimonials
-        function renderTestimonials(testimonials) {
-            const container = document.getElementById('testimonials-grid');
-            
-            container.innerHTML = testimonials.map(testimonial => `
-                <div class="glass rounded-xl p-6 border border-accent fade-in">
-                    <span class="material-symbols-outlined text-4xl text-accent mb-4">format_quote</span>
-                    <p class="text-gray-600 italic mb-6">"${testimonial.content}"</p>
-                    <div class="flex items-center gap-4">
-                        <img src="${testimonial.client_image}" alt="${testimonial.client_name}" class="w-12 h-12 rounded-full object-cover">
-                        <div>
-                            <h4 class="font-medium text-gray-900">${testimonial.client_name}</h4>
-                            <p class="text-sm text-gray-500">${testimonial.client_title}</p>
-                        </div>
-                    </div>
                 </div>
             `).join('');
             revealFadeIns(container);
@@ -1154,11 +1118,9 @@
             { key: 'btn_projects_all', label: 'Button: View All Projects', type: 'text', category: 'Projects & Philosophy', ids: ['content-btn-projects-all'] },
             { key: 'philosophy_title', label: 'Philosophy: title', type: 'text', category: 'Projects & Philosophy', ids: ['content-philosophy-title'] },
             { key: 'philosophy_quote', label: 'Philosophy: quote', type: 'textarea', category: 'Projects & Philosophy', ids: ['content-philosophy-quote'] },
-            // Services & Testimonials
-            { key: 'services_title', label: 'Services: title', type: 'text', category: 'Services & Testimonials', ids: ['content-services-title'] },
-            { key: 'services_subtitle', label: 'Services: subtitle', type: 'text', category: 'Services & Testimonials', ids: ['content-services-subtitle'] },
-            { key: 'testimonials_title', label: 'Testimonials: title', type: 'text', category: 'Services & Testimonials', ids: ['content-testimonials-title'] },
-            { key: 'testimonials_subtitle', label: 'Testimonials: subtitle', type: 'text', category: 'Services & Testimonials', ids: ['content-testimonials-subtitle'] },
+            // Services
+            { key: 'services_title', label: 'Services: title', type: 'text', category: 'Services', ids: ['content-services-title'] },
+            { key: 'services_subtitle', label: 'Services: subtitle', type: 'text', category: 'Services', ids: ['content-services-subtitle'] },
             // Contact & Footer
             { key: 'contact_title', label: 'Contact: title', type: 'text', category: 'Contact & Footer', ids: ['content-contact-title'] },
             { key: 'contact_subtitle', label: 'Contact: subtitle', type: 'text', category: 'Contact & Footer', ids: ['content-contact-subtitle'] },

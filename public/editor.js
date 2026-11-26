@@ -201,20 +201,6 @@ const EDITOR_HTML = `    <!-- Style Editor Toggle -->
                 </div>
             </div>
             
-            <!-- Testimonials Manager -->
-            <div class="mb-3 border-b border-gray-100 pb-2">
-                <button type="button" onclick="toggleSection('sec-testimonials', this)" class="w-full flex items-center justify-between mb-2 cursor-pointer">
-                    <h3 class="text-xs font-semibold text-gray-600 uppercase tracking-wider">Testimonials</h3>
-                    <span class="section-chevron material-symbols-outlined text-gray-400 text-lg">expand_more</span>
-                </button>
-                <div id="sec-testimonials" class="hidden space-y-2.5">
-                    <p class="text-[11px] text-gray-400 leading-snug">Edit the cards under <b>Testimonials</b> — reorder with ↑/↓, edit with ✏️, remove with 🗑, or add new ones.</p>
-                    <div id="editor-testimonial-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
-                    <button type="button" onclick="addListItem('testimonial')" class="w-full py-1.5 border border-dashed border-primary/40 text-primary text-xs font-semibold rounded-lg hover:bg-primary/5 transition cursor-pointer">+ Add testimonial</button>
-                    <p class="text-[11px] text-gray-400">Changes save to the database automatically.</p>
-                </div>
-            </div>
-            
             <!-- Technical Skills Manager -->
             <div class="mb-3 border-b border-gray-100 pb-2">
                 <button type="button" onclick="toggleSection('sec-techskills', this)" class="w-full flex items-center justify-between mb-2 cursor-pointer">
@@ -630,7 +616,7 @@ const EDITOR_HTML = `    <!-- Style Editor Toggle -->
         </div>
     </div>
     
-    <!-- List Item Editor Modal (Education / Core Competencies / Services / Testimonials) -->
+    <!-- List Item Editor Modal (Education / Core Competencies / Services) -->
     <div id="list-item-modal" class="hidden fixed inset-0 z-[10006] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden">
             <div class="flex items-center justify-between px-5 py-4 bg-primary text-white">
@@ -2544,7 +2530,7 @@ const EDITOR_HTML = `    <!-- Style Editor Toggle -->
             } catch (e) {}
         }
         
-        // ============ EDUCATION / CORE COMPETENCIES / SERVICES / TESTIMONIALS MANAGERS ============
+        // ============ EDUCATION / CORE COMPETENCIES / SERVICES MANAGERS ============
         
         // Field schemas for the list-item editor modal
         const LIST_ITEM_SCHEMAS = {
@@ -2567,13 +2553,6 @@ const EDITOR_HTML = `    <!-- Style Editor Toggle -->
                 { key: 'description', label: 'Description', type: 'textarea' },
                 { key: 'icon', label: 'Icon', type: 'icon' }
             ],
-            testimonial: [
-                { key: 'client_name', label: 'Client name', type: 'text' },
-                { key: 'client_title', label: 'Client title', type: 'text' },
-                { key: 'client_image', label: 'Image URL', type: 'text' },
-                { key: 'content', label: 'Testimonial', type: 'textarea' },
-                { key: 'rating', label: 'Rating (1-5)', type: 'number', min: 1, max: 5, default: 5 }
-            ],
             techskill: [
                 { key: 'name', label: 'Skill name', type: 'text' },
                 { key: 'proficiency', label: 'Proficiency %', type: 'number', min: 0, max: 100, default: 85 },
@@ -2591,7 +2570,6 @@ const EDITOR_HTML = `    <!-- Style Editor Toggle -->
             education: 'Education item',
             competency: 'Core competency',
             service: 'Service',
-            testimonial: 'Testimonial',
             techskill: 'Technical skill',
             project: 'Project'
         };
@@ -2599,7 +2577,6 @@ const EDITOR_HTML = `    <!-- Style Editor Toggle -->
         // DB-backed collections: api endpoint (+ optional query filter / fixed fields to send on save)
         const LIST_DB_META = {
             service: { api: '/api/services' },
-            testimonial: { api: '/api/testimonials' },
             techskill: { api: '/api/skills', query: '?category=technical', fixed: { category: 'technical' } },
             project: { api: '/api/projects' }
         };
@@ -2628,7 +2605,6 @@ const EDITOR_HTML = `    <!-- Style Editor Toggle -->
         let educationItems = null;
         let competencyItems = null;
         let editorServices = [];
-        let editorTestimonials = [];
         let editorTechskills = [];
         let editorProjects = [];
         let listModalState = null; // { collection, index, isNew }
@@ -2638,7 +2614,6 @@ const EDITOR_HTML = `    <!-- Style Editor Toggle -->
                 case 'education': return educationItems == null ? DEFAULT_EDUCATION : educationItems;
                 case 'competency': return competencyItems == null ? DEFAULT_COMPETENCIES : competencyItems;
                 case 'service': return editorServices;
-                case 'testimonial': return editorTestimonials;
                 case 'techskill': return editorTechskills;
                 case 'project': return editorProjects;
             }
@@ -2650,7 +2625,6 @@ const EDITOR_HTML = `    <!-- Style Editor Toggle -->
                 case 'education': educationItems = arr; break;
                 case 'competency': competencyItems = arr; break;
                 case 'service': editorServices = arr; break;
-                case 'testimonial': editorTestimonials = arr; break;
                 case 'techskill': editorTechskills = arr; break;
                 case 'project': editorProjects = arr; break;
             }
@@ -2661,7 +2635,6 @@ const EDITOR_HTML = `    <!-- Style Editor Toggle -->
                 case 'education': return item.title || 'Untitled';
                 case 'competency': return item.name || 'Untitled';
                 case 'service': return item.title || 'Untitled';
-                case 'testimonial': return item.client_name || 'Untitled';
                 case 'techskill': return item.name || 'Untitled';
                 case 'project': return item.title || 'Untitled';
             }
@@ -2773,7 +2746,6 @@ const EDITOR_HTML = `    <!-- Style Editor Toggle -->
             renderEditorList('education');
             renderEditorList('competency');
             loadDbList('service');
-            loadDbList('testimonial');
             loadDbList('techskill');
             loadDbList('project');
         }
@@ -2782,9 +2754,6 @@ const EDITOR_HTML = `    <!-- Style Editor Toggle -->
         function refreshPageLists() {
             if (document.getElementById('services-grid') && typeof renderServices === 'function') {
                 fetch('/api/services').then(r => r.ok ? r.json() : null).then(list => list && renderServices(list)).catch(() => {});
-            }
-            if (document.getElementById('testimonials-grid') && typeof renderTestimonials === 'function') {
-                fetch('/api/testimonials').then(r => r.ok ? r.json() : null).then(list => list && renderTestimonials(list)).catch(() => {});
             }
             if (document.getElementById('projects-grid') && typeof renderProjects === 'function') {
                 fetch('/api/projects').then(r => r.ok ? r.json() : null).then(list => { renderProjects(list); refreshEditableHints(); }).catch(() => {});
@@ -3017,7 +2986,7 @@ if (window.EDITOR_ON_ADMIN) {
 // Load the Islamic skills manager list (no auth needed to read)
 loadSkillTags();
 
-// Load the Education / Core Competencies / Services / Testimonials manager lists
+// Load the Education / Core Competencies / Services manager lists
 loadEditorLists();
 
 // Load saved styles + content from the server so the editor works on any page.
