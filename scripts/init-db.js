@@ -50,6 +50,7 @@ async function initDatabase() {
       technologies TEXT,
       image_url TEXT,
       project_url TEXT,
+      github_url TEXT,
       sort_order INTEGER DEFAULT 0,
       is_featured BOOLEAN DEFAULT 0,
       is_visible BOOLEAN DEFAULT 1,

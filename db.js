@@ -160,13 +160,14 @@ function getDbSave() { return saveDb; }
 const CREATE_TABLES_SQL = `
 CREATE TABLE IF NOT EXISTS users (id SERIAL PRIMARY KEY, username TEXT UNIQUE NOT NULL, password TEXT NOT NULL, role TEXT DEFAULT 'admin', created_at TIMESTAMPTZ DEFAULT NOW());
 CREATE TABLE IF NOT EXISTS sections (id SERIAL PRIMARY KEY, section_key TEXT UNIQUE NOT NULL, title TEXT, subtitle TEXT, content TEXT, image_url TEXT, is_visible INTEGER DEFAULT 1, sort_order INTEGER DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW());
-CREATE TABLE IF NOT EXISTS projects (id SERIAL PRIMARY KEY, title TEXT NOT NULL, description TEXT, technologies TEXT, image_url TEXT, project_url TEXT, is_featured INTEGER DEFAULT 0, is_visible INTEGER DEFAULT 1, sort_order INTEGER DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW());
+CREATE TABLE IF NOT EXISTS projects (id SERIAL PRIMARY KEY, title TEXT NOT NULL, description TEXT, technologies TEXT, image_url TEXT, project_url TEXT, github_url TEXT, is_featured INTEGER DEFAULT 0, is_visible INTEGER DEFAULT 1, sort_order INTEGER DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW());
 CREATE TABLE IF NOT EXISTS skills (id SERIAL PRIMARY KEY, name TEXT NOT NULL, category TEXT DEFAULT 'technical', proficiency INTEGER DEFAULT 50, icon TEXT, is_visible INTEGER DEFAULT 1, sort_order INTEGER DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW());
 CREATE TABLE IF NOT EXISTS services (id SERIAL PRIMARY KEY, title TEXT NOT NULL, description TEXT, icon TEXT, is_visible INTEGER DEFAULT 1, sort_order INTEGER DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW());
 CREATE TABLE IF NOT EXISTS contacts (id SERIAL PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT, subject TEXT, message TEXT NOT NULL, is_read INTEGER DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW());
 CREATE TABLE IF NOT EXISTS style_settings (id SERIAL PRIMARY KEY, setting_key TEXT UNIQUE NOT NULL, setting_value TEXT, setting_type TEXT DEFAULT 'color', category TEXT DEFAULT 'colors', created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW());
 CREATE TABLE IF NOT EXISTS site_config (id SERIAL PRIMARY KEY, config_key TEXT UNIQUE NOT NULL, config_value TEXT, created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW());
 CREATE TABLE IF NOT EXISTS analytics (id SERIAL PRIMARY KEY, event_type TEXT NOT NULL, page_url TEXT, ip_address TEXT, user_agent TEXT, created_at TIMESTAMPTZ DEFAULT NOW());
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS github_url TEXT;
 `;
 
 // ── Seed data from local SQLite (your actual data) ────────────
@@ -402,6 +403,16 @@ async function initDatabase() {
     }
     ensureConfig('education_items', SEED_EDUCATION);
     ensureConfig('core_competencies', SEED_COMPETENCIES);
+
+    // Lightweight migrations: keep existing local databases in sync with the schema
+    function ensureColumn(table, column, definition) {
+      const columns = localAll(`PRAGMA table_info(${table})`) || [];
+      if (!columns.some(c => c.name === column)) {
+        localRun(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+        console.log(`✅ Migrated: added ${table}.${column}`);
+      }
+    }
+    ensureColumn('projects', 'github_url', 'TEXT');
 
     console.log('✅ Local SQLite database ready');
   }

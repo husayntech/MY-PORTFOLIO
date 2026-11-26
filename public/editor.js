@@ -2562,7 +2562,8 @@ const EDITOR_HTML = `    <!-- Style Editor Toggle -->
                 { key: 'title', label: 'Title', type: 'text' },
                 { key: 'description', label: 'Description', type: 'textarea' },
                 { key: 'technologies', label: 'Technologies (comma-separated)', type: 'text' },
-                { key: 'project_url', label: 'Project URL (shows live preview)', type: 'text' }
+                { key: 'project_url', label: 'Project URL (shows live preview)', type: 'text' },
+                { key: 'github_url', label: 'GitHub URL', type: 'text' }
             ]
         };
         

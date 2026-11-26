@@ -181,23 +181,23 @@ function createApp() {
 
   app.post('/api/projects', requireAuth, async (req, res) => {
     try {
-      const { title, description, technologies, image_url, project_url, is_featured, sort_order } = req.body;
+      const { title, description, technologies, image_url, project_url, github_url, is_featured, sort_order } = req.body;
       let finalOrder = sort_order;
       if (finalOrder === undefined || finalOrder === null) {
         const maxRow = await dbGet('SELECT COALESCE(MAX(sort_order), 0) as m FROM projects');
         finalOrder = (maxRow?.m || 0) + 1;
       }
-      const insertResult = await dbRun(`INSERT INTO projects (title, description, technologies, image_url, project_url, is_featured, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [title, description, technologies, image_url, project_url, is_featured || 0, finalOrder]);
+      const insertResult = await dbRun(`INSERT INTO projects (title, description, technologies, image_url, project_url, github_url, is_featured, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [title, description, technologies, image_url, project_url, github_url, is_featured || 0, finalOrder]);
       res.json({ success: true, id: insertResult?.id });
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
 
   app.put('/api/projects/:id', requireAuth, async (req, res) => {
     try {
-      const { title, description, technologies, image_url, project_url, is_featured, is_visible, sort_order } = req.body;
-      await dbRun(`UPDATE projects SET title = COALESCE(?, title), description = COALESCE(?, description), technologies = COALESCE(?, technologies), image_url = COALESCE(?, image_url), project_url = COALESCE(?, project_url), is_featured = COALESCE(?, is_featured), is_visible = COALESCE(?, is_visible), sort_order = COALESCE(?, sort_order), updated_at = datetime('now') WHERE id = ?`,
-        [title, description, technologies, image_url, project_url, is_featured, is_visible, sort_order, parseInt(req.params.id)]);
+      const { title, description, technologies, image_url, project_url, github_url, is_featured, is_visible, sort_order } = req.body;
+      await dbRun(`UPDATE projects SET title = COALESCE(?, title), description = COALESCE(?, description), technologies = COALESCE(?, technologies), image_url = COALESCE(?, image_url), project_url = COALESCE(?, project_url), github_url = COALESCE(?, github_url), is_featured = COALESCE(?, is_featured), is_visible = COALESCE(?, is_visible), sort_order = COALESCE(?, sort_order), updated_at = datetime('now') WHERE id = ?`,
+        [title, description, technologies, image_url, project_url, github_url, is_featured, is_visible, sort_order, parseInt(req.params.id)]);
       res.json({ success: true });
     } catch (err) { res.status(500).json({ error: err.message }); }
   });
