@@ -265,7 +265,6 @@ async function initDatabase() {
     ['skills_competencies', 'Core Competencies', 'Core competencies heading'],
     ['projects_title', 'Featured Projects', 'Projects section title'],
     ['projects_subtitle', 'A synthesis of academic rigor and creative digital mastery', 'Projects section subtitle'],
-    ['btn_projects_all', 'View All Projects', 'View all projects button label'],
     ['philosophy_title', 'Teaching Philosophy', 'Philosophy section title'],
     ['philosophy_quote', '"My teaching philosophy combines authentic Islamic scholarship with engaging modern instructional methods. I believe education should nurture knowledge, character, leadership, and lifelong learning while remaining rooted in the Qur\'an and Sunnah."', 'Philosophy quote'],
     ['services_title', 'Services', 'Services section title'],

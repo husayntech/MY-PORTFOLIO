@@ -514,27 +514,6 @@
             </div>
         </section>
         
-        <!-- Projects Section -->
-        <section id="projects" class="py-24 pattern-bg">
-            <div class="max-w-7xl mx-auto px-6">
-                <div class="text-center mb-16 fade-in">
-                    <h2 id="content-projects-title" class="font-heading text-3xl md:text-4xl font-bold text-white mb-4">Featured Projects</h2>
-                    <p id="content-projects-subtitle" class="text-purple-100 max-w-2xl mx-auto">A synthesis of academic rigor and creative digital mastery</p>
-                </div>
-                
-                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" id="projects-grid">
-                    <!-- Projects will be loaded dynamically -->
-                </div>
-                
-                <div class="text-center mt-12 fade-in">
-                    <a href="/projects" class="inline-flex items-center gap-2 btn-gold px-8 py-3 rounded-lg font-medium">
-                        <span id="content-btn-projects-all">View All Projects</span>
-                        <span class="material-symbols-outlined">arrow_forward</span>
-                    </a>
-                </div>
-            </div>
-        </section>
-        
         <!-- Philosophy Section -->
         <section id="philosophy" class="py-24 bg-primary-dark text-white border-y border-gold/30">
             <div class="max-w-4xl mx-auto px-6 text-center fade-in">
@@ -741,9 +720,8 @@
                 .then(r => r.ok ? r.json() : Promise.reject(new Error(url + ' ' + r.status)))
                 .catch(err => { console.error('Failed to load', url, err.message); return null; });
             
-            const [sections, projects, skills, services, styles, config] = await Promise.all([
+            const [sections, skills, services, styles, config] = await Promise.all([
                 fetchJson('/api/sections'),
-                fetchJson('/api/projects'),
                 fetchJson('/api/skills'),
                 fetchJson('/api/services'),
                 fetchJson('/api/styles'),
@@ -772,7 +750,6 @@
             
             // Render dynamic lists (defaults only when their endpoint failed)
             if (skills) renderSkills(skills);
-            if (projects) renderProjects(projects);
             if (services) renderServices(services);
             if (!skills) loadDefaultData();
             
@@ -835,38 +812,6 @@
                     bar.style.width = target + '%';
                 });
             }, 500);
-        }
-        
-        const SVG_FALLBACK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="280"><rect fill="#3C1B69" width="400" height="280"/><text x="200" y="140" text-anchor="middle" fill="white" font-size="40" font-family="serif">SAK</text></svg>');
-        function getProjectImageUrl(project) {
-            if (project.project_url) {
-                const url = project.project_url.replace(/^https?:\/\//, '');
-                return 'https://image.thum.io/get/width/480/crop/300/https://' + url;
-            }
-            return project.image_url || SVG_FALLBACK;
-        }
-
-        // Render projects
-        function renderProjects(projects) {
-            const container = document.getElementById('projects-grid');
-            
-            container.innerHTML = projects.map((project, index) => {
-                const imgUrl = getProjectImageUrl(project);
-                const projectHref = project.project_url ? (project.project_url.match(/^https?:\/\//) ? project.project_url : 'https://' + project.project_url) : '';
-                return `
-                <div id="project-card-${index}" data-project-index="${index}" class="group relative rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-500" style="height: 360px; animation: cardFadeIn 0.6s ease forwards; animation-delay: ${index * 0.1}s; opacity: 0;">
-                    <img src="${imgUrl}" alt="${project.title}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='${SVG_FALLBACK}';">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
-                    <div class="absolute bottom-0 left-0 right-0 p-5 z-10 flex justify-between items-end">
-                        <h3 class="font-heading text-lg font-bold text-white leading-tight">${project.title}</h3>
-                        ${projectHref ? `<a href="${projectHref}" target="_blank" class="inline-flex items-center gap-1.5 bg-white/90 backdrop-blur-sm text-primary px-4 py-2 rounded-xl text-sm font-semibold shadow-lg hover:bg-white transition-colors shrink-0">
-                            <span class="material-symbols-outlined text-base">open_in_new</span> View Project
-                        </a>` : ''}
-                    </div>
-                </div>
-            `;
-            }).join('');
-            revealFadeIns(container);
         }
         
         // Render services
@@ -1112,12 +1057,9 @@
             { key: 'skills_technical', label: 'Skills: Technical Arsenal heading', type: 'text', category: 'Education & Skills', ids: ['content-skills-technical'] },
             { key: 'skills_islamic', label: 'Skills: Islamic Sciences heading', type: 'text', category: 'Education & Skills', ids: ['content-skills-islamic'] },
             { key: 'skills_competencies', label: 'Skills: Core Competencies heading', type: 'text', category: 'Education & Skills', ids: ['content-skills-competencies'] },
-            // Projects & Philosophy
-            { key: 'projects_title', label: 'Projects: title', type: 'text', category: 'Projects & Philosophy', ids: ['content-projects-title'] },
-            { key: 'projects_subtitle', label: 'Projects: subtitle', type: 'text', category: 'Projects & Philosophy', ids: ['content-projects-subtitle'] },
-            { key: 'btn_projects_all', label: 'Button: View All Projects', type: 'text', category: 'Projects & Philosophy', ids: ['content-btn-projects-all'] },
-            { key: 'philosophy_title', label: 'Philosophy: title', type: 'text', category: 'Projects & Philosophy', ids: ['content-philosophy-title'] },
-            { key: 'philosophy_quote', label: 'Philosophy: quote', type: 'textarea', category: 'Projects & Philosophy', ids: ['content-philosophy-quote'] },
+            // Philosophy
+            { key: 'philosophy_title', label: 'Philosophy: title', type: 'text', category: 'Philosophy', ids: ['content-philosophy-title'] },
+            { key: 'philosophy_quote', label: 'Philosophy: quote', type: 'textarea', category: 'Philosophy', ids: ['content-philosophy-quote'] },
             // Services
             { key: 'services_title', label: 'Services: title', type: 'text', category: 'Services', ids: ['content-services-title'] },
             { key: 'services_subtitle', label: 'Services: subtitle', type: 'text', category: 'Services', ids: ['content-services-subtitle'] },
