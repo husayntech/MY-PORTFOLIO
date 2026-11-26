@@ -2,6 +2,7 @@
 module.exports = {
   darkMode: 'class',
   content: [
+    './pages/**/*.html',
     './public/**/*.html',
     './public/**/*.js',
     './public/**/*.css'

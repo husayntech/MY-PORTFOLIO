@@ -47,9 +47,11 @@
             background: #f3f4f6;
             pointer-events: none;
         }
-        .filter-btn.active { background: var(--primary); color: white; }
+        .filter-btn.active { background: var(--gold); border-color: var(--gold); color: var(--primary-dark); }
         .filter-btn { transition: all 0.2s ease; }
-        .filter-btn:hover:not(.active) { background: var(--accent); color: var(--primary); }
+        .filter-btn:hover:not(.active) { background: rgba(255,255,255,0.14); color: #fff; }
+        #project-sort { color-scheme: light; }
+        #project-sort:focus { outline: none; box-shadow: 0 0 0 2px var(--gold); }
         @keyframes cardFadeIn {
             from { opacity: 0; transform: translateY(16px); }
             to { opacity: 1; transform: translateY(0); }
@@ -147,24 +149,34 @@
         </div>
     </section>
 
-    <!-- Filter Bar -->
-    <section class="sticky top-16 z-40 bg-white/90 backdrop-blur-md border-b border-gray-100">
-        <div class="max-w-7xl mx-auto px-6 py-4">
-            <div class="flex items-center gap-3 overflow-x-auto pb-1">
-                <button onclick="filterProjects('all')" class="filter-btn active px-5 py-2 rounded-full text-sm font-medium border border-gray-200 whitespace-nowrap">All Projects</button>
-                <button onclick="filterProjects('web')" class="filter-btn px-5 py-2 rounded-full text-sm font-medium border border-gray-200 whitespace-nowrap">Web Development</button>
-                <button onclick="filterProjects('education')" class="filter-btn px-5 py-2 rounded-full text-sm font-medium border border-gray-200 whitespace-nowrap">Education</button>
-                <button onclick="filterProjects('design')" class="filter-btn px-5 py-2 rounded-full text-sm font-medium border border-gray-200 whitespace-nowrap">Design</button>
-                <button onclick="filterProjects('writing')" class="filter-btn px-5 py-2 rounded-full text-sm font-medium border border-gray-200 whitespace-nowrap">Writing & Content</button>
-            </div>
-        </div>
-    </section>
-
-    <!-- Projects Grid -->
+    <!-- Projects Showcase -->
     <section class="py-16">
         <div class="max-w-7xl mx-auto px-6">
-            <div id="projects-count" class="text-purple-100 text-sm mb-8">Loading projects...</div>
-            <div id="projects-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Section header: title + filters + sort -->
+            <div class="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                    <h2 class="font-heading text-2xl md:text-3xl font-bold text-white">Selected Work</h2>
+                    <p id="projects-count" class="mt-2 text-sm text-purple-100/80">Loading projects...</p>
+                </div>
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+                        <button onclick="filterProjects('all', this)" class="filter-btn active px-4 py-1.5 rounded-full text-sm font-medium border border-white/20 whitespace-nowrap">All</button>
+                        <button onclick="filterProjects('web', this)" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium border border-white/20 text-white/80 whitespace-nowrap">Web Apps</button>
+                        <button onclick="filterProjects('frontend', this)" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium border border-white/20 text-white/80 whitespace-nowrap">Frontend</button>
+                        <button onclick="filterProjects('fullstack', this)" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium border border-white/20 text-white/80 whitespace-nowrap">Full-Stack</button>
+                    </div>
+                    <label class="flex items-center gap-2 text-sm text-white/70 sm:ml-2">
+                        <span class="material-symbols-outlined text-lg">sort</span>
+                        <select id="project-sort" onchange="sortProjects(this.value)" class="rounded-lg border border-white/20 bg-white px-3 py-1.5 text-sm font-medium text-primary">
+                            <option value="newest">Newest first</option>
+                            <option value="oldest">Oldest first</option>
+                            <option value="title">Title A–Z</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <!-- Projects loaded dynamically -->
             </div>
             <div id="no-projects" class="hidden text-center py-20">
@@ -225,6 +237,7 @@
     </footer>    <script>
         let allProjects = [];
         let currentFilter = 'all';
+        let currentSort = 'newest';
 
         async function loadProjects() {
             try {
@@ -248,17 +261,25 @@
             { key: 'footer_copyright', label: 'Footer: copyright', type: 'text', category: 'Footer', ids: ['content-footer-copyright'] }
         ];
 
-        function filterProjects(category) {
+        function filterProjects(category, btn) {
             currentFilter = category;
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                btn.classList.remove('active');
-                btn.classList.add('border-gray-200');
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.remove('active');
+                b.classList.add('text-white/80');
             });
-            event.target.classList.add('active');
+            if (btn) {
+                btn.classList.add('active');
+                btn.classList.remove('text-white/80');
+            }
             renderProjects();
         }
 
-        const SVG_FALLBACK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="280"><rect fill="%233C1B69" width="400" height="280"/><text x="200" y="140" text-anchor="middle" fill="white" font-size="40" font-family="serif">SAK</text></svg>');
+        function sortProjects(value) {
+            currentSort = value;
+            renderProjects();
+        }
+
+        const SVG_FALLBACK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3C1B69"/><stop offset="100%" stop-color="#5B3A8F"/></linearGradient></defs><rect fill="url(#g)" width="480" height="300"/><text x="240" y="150" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="44" font-family="serif" font-weight="bold">SAK</text></svg>');
 
         function getProjectImageUrl(project) {
             if (project.project_url) {
@@ -268,23 +289,57 @@
             return project.image_url || SVG_FALLBACK;
         }
 
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // First two technologies, e.g. "Next.js • Tailwind"
+        function techSummary(project) {
+            const parts = (project.technologies || '')
+                .split(/[,·|]/)
+                .map(s => s.trim())
+                .filter(Boolean);
+            return parts.length ? parts.slice(0, 2).join(' • ') : 'Project';
+        }
+
+        function projectBadge(project) {
+            if (project.project_url) return { label: 'Live', live: true };
+            const labels = { web: 'Web', education: 'Education', writing: 'Content', design: 'Design' };
+            return { label: labels[getProjectCategory(project)] || 'Project', live: false };
+        }
+
+        function projectHrefOf(project) {
+            if (!project.project_url) return '';
+            return project.project_url.match(/^https?:\/\//) ? project.project_url : 'https://' + project.project_url;
+        }
+
+        function matchesFilter(project, filter) {
+            if (filter === 'all') return true;
+            const tech = (project.technologies || '').toLowerCase();
+            const has = key => tech.includes(key);
+            const frontend = ['react', 'next', 'tailwind', 'html', 'css', 'javascript', 'typescript'];
+            const backend = ['node', 'express', 'supabase', 'postgres', 'mongodb', 'api', 'server'];
+            const web = frontend.concat(backend, ['vercel', 'netlify']);
+            if (filter === 'web') return !!project.project_url || web.some(has);
+            if (filter === 'frontend') return frontend.some(has);
+            if (filter === 'fullstack') return frontend.some(has) && backend.some(has);
+            return true;
+        }
+
         function renderProjects() {
             const container = document.getElementById('projects-grid');
             const countEl = document.getElementById('projects-count');
             const noProjects = document.getElementById('no-projects');
 
-            const filtered = currentFilter === 'all'
-                ? allProjects
-                : allProjects.filter(p => {
-                    const tech = (p.technologies || '').toLowerCase();
-                    const desc = (p.description || '').toLowerCase();
-                    const title = (p.title || '').toLowerCase();
-                    if (currentFilter === 'web') return tech.includes('react') || tech.includes('node') || tech.includes('html') || tech.includes('css') || tech.includes('tailwind') || tech.includes('next') || tech.includes('javascript');
-                    if (currentFilter === 'education') return desc.includes('curriculum') || desc.includes('educational') || desc.includes('academy') || title.toLowerCase().includes('curriculum') || title.toLowerCase().includes('academy');
-                    if (currentFilter === 'design') return tech.includes('figma') || desc.includes('design') || desc.includes('branding');
-                    if (currentFilter === 'writing') return desc.includes('textbook') || desc.includes('authored') || desc.includes('writing') || desc.includes('resource');
-                    return true;
-                });
+            const filtered = allProjects.filter(p => matchesFilter(p, currentFilter));
+
+            if (currentSort === 'oldest') filtered.reverse();
+            else if (currentSort === 'title') filtered.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
 
             countEl.textContent = `Showing ${filtered.length} project${filtered.length !== 1 ? 's' : ''}`;
 
@@ -296,19 +351,41 @@
 
             noProjects.classList.add('hidden');
             container.innerHTML = filtered.map((project, index) => {
-                const imgUrl = getProjectImageUrl(project);
-                const projectHref = project.project_url ? (project.project_url.match(/^https?:\/\//) ? project.project_url : 'https://' + project.project_url) : '';
+                const imgUrl = escapeHtml(getProjectImageUrl(project));
+                const href = escapeHtml(projectHrefOf(project));
+                const githubUrl = escapeHtml(projectHrefOf({ project_url: project.github_url }));
+                const badge = projectBadge(project);
+                const title = escapeHtml(project.title);
+                const delay = (index * 0.06).toFixed(2);
+
                 return `
-                <div class="group relative rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-500" data-category="${getProjectCategory(project)}" style="height: 360px; animation: cardFadeIn 0.6s ease forwards; animation-delay: ${index * 0.1}s; opacity: 0;">
-                    <img src="${imgUrl}" alt="${project.title}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='${SVG_FALLBACK}';">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
-                    <div class="absolute bottom-0 left-0 right-0 p-5 z-10 flex justify-between items-end">
-                        <h3 class="font-heading text-lg font-bold text-white leading-tight">${project.title}</h3>
-                        ${projectHref ? `<a href="${projectHref}" target="_blank" class="inline-flex items-center gap-1.5 bg-white/90 backdrop-blur-sm text-primary px-4 py-2 rounded-xl text-sm font-semibold shadow-lg hover:bg-white transition-colors shrink-0">
-                            <span class="material-symbols-outlined text-base">open_in_new</span> View Project
-                        </a>` : ''}
+                <article class="group flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition-transform duration-200 hover:-translate-y-1 dark:border-neutral-800 dark:bg-neutral-900" data-category="${getProjectCategory(project)}" style="animation: cardFadeIn 0.5s ease forwards; animation-delay: ${delay}s; opacity: 0;">
+                    <div class="aspect-[16/10] overflow-hidden rounded-t-xl bg-neutral-100 dark:bg-neutral-800">
+                        ${href
+                            ? `<a href="${href}" target="_blank" rel="noopener" class="block h-full w-full">
+                                <img src="${imgUrl}" alt="${title}" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" onerror="this.onerror=null; this.src='${SVG_FALLBACK}';">
+                            </a>`
+                            : `<img src="${imgUrl}" alt="${title}" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" onerror="this.onerror=null; this.src='${SVG_FALLBACK}';">`}
                     </div>
-                </div>
+                    <div class="p-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <h3 class="min-w-0 truncate font-semibold text-base text-neutral-900 dark:text-neutral-100" title="${title}">${title}</h3>
+                            <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-600 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+                                ${badge.live ? '<span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>' : ''}${badge.label}
+                            </span>
+                        </div>
+                        <div class="mt-3 flex items-center justify-between gap-4">
+                            <p class="flex min-w-0 items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+                                <span class="material-symbols-outlined text-[15px] text-neutral-400 dark:text-neutral-500">terminal</span>
+                                <span class="truncate">${escapeHtml(techSummary(project))}</span>
+                            </p>
+                            <div class="flex shrink-0 items-center gap-3 text-xs font-medium">
+                                ${href ? `<a href="${href}" target="_blank" rel="noopener" class="text-primary transition-colors hover:text-primary-dark">Live Demo ↗</a>` : ''}
+                                ${githubUrl ? `<a href="${githubUrl}" target="_blank" rel="noopener" class="text-neutral-500 transition-colors hover:text-neutral-900">GitHub</a>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </article>
             `;
             }).join('');
         }
