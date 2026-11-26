@@ -2551,7 +2551,12 @@ const EDITOR_HTML = `    <!-- Style Editor Toggle -->
             education: [
                 { key: 'title', label: 'Title', type: 'text' },
                 { key: 'institution', label: 'Institution', type: 'text' },
-                { key: 'description', label: 'Description', type: 'textarea' }
+                { key: 'description', label: 'Description', type: 'textarea' },
+                { key: 'text_align', label: 'Text Alignment', type: 'select', options: ['left', 'center', 'right'], default: 'left' },
+                { key: 'title_color', label: 'Title Color', type: 'color', default: '' },
+                { key: 'institution_color', label: 'Institution Color', type: 'color', default: '' },
+                { key: 'description_color', label: 'Description Color', type: 'color', default: '' },
+                { key: 'title_size', label: 'Title Size', type: 'select', options: ['text-lg', 'text-xl', 'text-2xl', 'text-3xl'], default: 'text-xl' }
             ],
             competency: [
                 { key: 'name', label: 'Name', type: 'text' },
@@ -2672,16 +2677,22 @@ const EDITOR_HTML = `    <!-- Style Editor Toggle -->
                 if (!educationItems.length) {
                     container.innerHTML = '<p class="text-purple-100/70 text-center text-sm">No education items yet — add some in the Style Editor.</p>';
                 } else {
-                    container.innerHTML = educationItems.map(item => `
+                    container.innerHTML = educationItems.map(item => {
+                        const align = item.text_align || 'left';
+                        const titleStyle = item.title_color ? `color:${item.title_color};` : '';
+                        const instStyle = item.institution_color ? `color:${item.institution_color};` : '';
+                        const descStyle = item.description_color ? `color:${item.description_color};` : '';
+                        const titleSize = item.title_size || 'text-xl';
+                        return `
                         <div class="relative pl-8 pb-12 border-l-2 border-white/20 fade-in">
                             <div class="absolute left-0 top-0 w-4 h-4 bg-gold rounded-full transform -translate-x-[9px]"></div>
-                            <div class="glass rounded-xl p-6 card-hover">
-                                <h3 class="font-heading text-xl font-bold text-gray-900 mb-2">${escapeHtml(item.title || '')}</h3>
-                                <p class="text-primary font-medium mb-3">${escapeHtml(item.institution || '')}</p>
-                                <p class="text-gray-600 text-sm">${escapeHtml(item.description || '')}</p>
+                            <div class="glass rounded-xl p-6 card-hover" style="text-align:${align};">
+                                <h3 class="font-heading ${titleSize} font-bold text-gray-900 mb-2" style="${titleStyle}">${escapeHtml(item.title || '')}</h3>
+                                <p class="text-primary font-medium mb-3" style="${instStyle}">${escapeHtml(item.institution || '')}</p>
+                                <p class="text-gray-600 text-sm" style="${descStyle}">${escapeHtml(item.description || '')}</p>
                             </div>
                         </div>
-                    `).join('');
+                    `; }).join('');
                     // Reveal timeline items already in the viewport (they carry .fade-in)
                     setTimeout(() => {
                         container.querySelectorAll('.fade-in').forEach(el => {
@@ -2872,7 +2883,7 @@ const EDITOR_HTML = `    <!-- Style Editor Toggle -->
             listModalState = { collection, index, isNew: !!isNew };
             document.getElementById('list-item-modal-title').textContent = (isNew ? 'Add ' : 'Edit ') + LIST_COLLECTION_LABELS[collection];
             document.getElementById('list-item-modal-fields').innerHTML = schema.map(f => {
-                const v = item[f.key] != null ? item[f.key] : '';
+                const v = item[f.key] != null && item[f.key] !== '' ? item[f.key] : (f.default || '');
                 if (f.type === 'textarea') {
                     return `<div>
                         <label class="block text-xs text-gray-500 mb-1">${f.label}</label>
@@ -2889,6 +2900,22 @@ const EDITOR_HTML = `    <!-- Style Editor Toggle -->
                     return `<div>
                         <label class="block text-xs text-gray-500 mb-1">${f.label}</label>
                         <input type="number" id="list-field-${f.key}" min="${f.min != null ? f.min : 1}" max="${f.max != null ? f.max : 5}" value="${escSkill(v)}" class="w-full p-2 border border-gray-300 rounded text-sm">
+                    </div>`;
+                }
+                if (f.type === 'select') {
+                    const opts = (f.options || []).map(o => `<option value="${o}" ${o === v ? 'selected' : ''}>${o}</option>`).join('');
+                    return `<div>
+                        <label class="block text-xs text-gray-500 mb-1">${f.label}</label>
+                        <select id="list-field-${f.key}" class="w-full p-2 border border-gray-300 rounded text-sm bg-white">${opts}</select>
+                    </div>`;
+                }
+                if (f.type === 'color') {
+                    return `<div>
+                        <label class="block text-xs text-gray-500 mb-1">${f.label}</label>
+                        <div class="flex items-center gap-2">
+                            <input type="color" id="list-field-${f.key}" value="${escSkill(v || '#ffffff')}" class="w-10 h-8 rounded cursor-pointer border border-gray-200" onchange="var t=document.getElementById('list-field-${f.key}-text');if(t)t.value=this.value;">
+                            <input type="text" id="list-field-${f.key}-text" value="${escSkill(v)}" placeholder="auto" class="flex-1 p-2 border border-gray-300 rounded text-sm font-mono" onchange="var c=document.getElementById('list-field-${f.key}');if(c&&this.value)c.value=this.value;">
+                        </div>
                     </div>`;
                 }
                 return `<div>
@@ -2916,7 +2943,14 @@ const EDITOR_HTML = `    <!-- Style Editor Toggle -->
             for (const f of schema) {
                 const el = document.getElementById('list-field-' + f.key);
                 if (!el) continue;
-                let v = el.value.trim();
+                let v;
+                if (f.type === 'color') {
+                    // Color fields have both a color input and a text input
+                    const textEl = document.getElementById('list-field-' + f.key + '-text');
+                    v = (textEl ? textEl.value : el.value || '').trim();
+                } else {
+                    v = el.value.trim();
+                }
                 if (f.type === 'number') {
                     const n = parseInt(v, 10);
                     v = isNaN(n) ? (f.default != null ? f.default : 5) : n;

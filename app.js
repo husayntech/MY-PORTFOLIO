@@ -72,6 +72,13 @@ function createApp() {
         const data = JSON.stringify({ styles, config }).replace(/</g, '\\u003c');
         const tag = '<script>window.__INITIAL_DATA__ = ' + data + ';</script>';
         html = html.replace('<script src="/editor.js"></script>', tag + '\n    <script src="/editor.js"></script>');
+        // Inject the real hero photo URL directly into HTML so it loads without waiting for JS
+        if (config.hero_image_url) {
+            html = html.replace(
+                /src="\/uploads\/hero-photo\.jpg"/g,
+                'src="' + config.hero_image_url + '"'
+            );
+        }
         res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
         res.type('html').send(html);
       }).catch(err => {
